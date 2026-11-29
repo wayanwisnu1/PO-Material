@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import { 
@@ -37,7 +37,9 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
 const getStatus = (status?: string) =>
   STATUS_MAP[status || ''] || { label: status || '-', className: 'bg-gray-200 text-gray-800' };
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28'];
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658', '#d0ed57', '#a4de6c'];
+
+const getRandomColor = (index: number) => COLORS[index % COLORS.length];
 
 export default function ReportsContent() {
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
@@ -65,38 +67,52 @@ export default function ReportsContent() {
       .catch(() => setLoading(false));
   };
 
-  const filteredOrders = orders.filter(order => {
-    const orderDate = new Date(order.po_date);
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999);
-    
-    const matchesDate = orderDate >= start && orderDate <= end;
-    const matchesType = filterType === 'all' || order.po_type === filterType;
-    
-    return matchesDate && matchesType;
-  });
+  const filteredOrders = useMemo(() => {
+    return orders.filter(order => {
+      const orderDate = new Date(order.po_date);
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      end.setHours(23, 59, 59, 999);
 
-  const stats = {
+      const matchesDate = orderDate >= start && orderDate <= end;
+      const matchesType = filterType === 'all' || order.po_type === filterType;
+
+      return matchesDate && matchesType;
+    });
+  }, [orders, startDate, endDate, filterType]);
+
+  const stats = useMemo(() => ({
     totalOrders: filteredOrders.length,
     totalVolume: filteredOrders.reduce((sum, o) => sum + Number(o.quantity || 0), 0),
     totalAmount: filteredOrders.reduce((sum, o) => sum + (Number(o.quantity || 0) * Number(o.harga || 0)), 0),
-  };
+  }), [filteredOrders]);
 
-  const chartData = [
-    { name: 'Beton', value: filteredOrders.filter(o => o.po_type === 'beton').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
-    { name: 'Hotmix', value: filteredOrders.filter(o => o.po_type === 'hotmix').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
-    { name: 'Batu', value: filteredOrders.filter(o => o.po_type === 'batu').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
-  ];
+  const chartData = useMemo(() => {
+    if (filterType === 'all') {
+      return [
+        { name: 'Beton', value: filteredOrders.filter(o => o.po_type === 'beton').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
+        { name: 'Hotmix', value: filteredOrders.filter(o => o.po_type === 'hotmix').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
+        { name: 'Batu', value: filteredOrders.filter(o => o.po_type === 'batu').reduce((sum, o) => sum + Number(o.quantity || 0), 0) },
+      ].filter(d => d.value > 0);
+    } else {
+      const grouped = filteredOrders.reduce((acc: Record<string, number>, order) => {
+        const material = order.material_name || 'Tanpa Nama';
+        acc[material] = (acc[material] || 0) + Number(order.quantity || 0);
+        return acc;
+      }, {});
+      return Object.entries(grouped).map(([name, value]) => ({ name, value }));
+    }
+  }, [filteredOrders, filterType]);
 
-  const dailySales = filteredOrders.reduce((acc: any, order) => {
-    const date = order.po_date;
-    if (!acc[date]) acc[date] = { date, amount: 0 };
-    acc[date].amount += (Number(order.quantity || 0) * Number(order.harga || 0));
-    return acc;
-  }, {});
-
-  const barChartData = Object.values(dailySales).sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const dailySales = useMemo(() => {
+    const sales = filteredOrders.reduce((acc: any, order) => {
+      const date = order.po_date;
+      if (!acc[date]) acc[date] = { date, amount: 0 };
+      acc[date].amount += (Number(order.quantity || 0) * Number(order.harga || 0));
+      return acc;
+    }, {});
+    return Object.values(sales).sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  }, [filteredOrders]);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
@@ -220,15 +236,29 @@ export default function ReportsContent() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Volume m³ per Material</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-4">Volume m³ per {filterType === 'all' ? 'Material' : 'Produk'}</h3>
           <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={chartData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} fill="#8884d8" paddingAngle={5} dataKey="value" label>
-                  {chartData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
-                </Pie>
-                <Tooltip />
-              </PieChart>
+              {filterType === 'all' ? (
+                <PieChart>
+                  <Pie data={chartData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} fill="#8884d8" paddingAngle={5} dataKey="value" label>
+                    {chartData.map((entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              ) : (
+                <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" fontSize={12} />
+                  <YAxis fontSize={12} />
+                  <Tooltip />
+                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                    {chartData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={getRandomColor(index)} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              )}
             </ResponsiveContainer>
           </div>
         </div>
@@ -236,7 +266,7 @@ export default function ReportsContent() {
           <h3 className="text-lg font-bold text-gray-900 mb-4">Tren Penjualan (IDR)</h3>
           <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={barChartData}>
+              <BarChart data={dailySales}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="date" fontSize={12} tickFormatter={(val) => new Date(val).toLocaleDateString('id-ID', { day: 'numeric' })} />
                 <YAxis fontSize={12} tickFormatter={(val) => `Rp${(val / 1000000).toFixed(0)}M`} />
