@@ -13,6 +13,28 @@ use Illuminate\Validation\Rule;
 class UserApiController extends Controller
 {
     /**
+     * Update profile sendiri.
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $user->name = $validated['name'];
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
+            $user->password_plain = $validated['password'];
+        }
+        $user->save();
+
+        return response()->json(['message' => 'Profil berhasil diperbarui.']);
+    }
+
+    /**
      * List semua user dengan role.
      */
     public function index(): JsonResponse

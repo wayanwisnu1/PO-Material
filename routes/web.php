@@ -26,6 +26,20 @@ Route::middleware(['auth'])->group(function () {
         Route::view('/settings', 'settings')->name('settings');
     });
 
+    Route::middleware('auth')->group(function () {
+        Route::get('/profile', function () {
+            $user = auth()->user();
+            return response()->json([
+                'data' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ]
+            ]);
+        });
+        Route::put('/profile', [App\Http\Controllers\Api\UserApiController::class, 'updateProfile']);
+    });
+
     Route::middleware('permission:report.view')->group(function () {
         Route::view('/analytics', 'analytics')->name('analytics');
         Route::view('/reports', 'reports')->name('reports');
