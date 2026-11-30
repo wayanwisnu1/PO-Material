@@ -117,7 +117,7 @@ export function RevenueChart({ data, total }: RevenueChartProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[#EFE4D4]">
+        <div className="custom-scrollbar overflow-x-auto rounded-xl border border-[#EFE4D4]">
           <table className="w-full text-sm">
             <thead className="bg-[#F9F3EA]">
               <tr className="text-left text-xs font-semibold text-[#6B5B4E]">

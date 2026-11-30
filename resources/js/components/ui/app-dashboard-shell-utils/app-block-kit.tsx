@@ -239,7 +239,7 @@ export function BlockDrawer({
           role="dialog"
           aria-modal="true"
           aria-labelledby={id}
-          className="relative z-10 flex w-[260px] flex-col border-r border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] shadow-2xl"
+          className="relative z-10 flex h-full min-h-0 w-[260px] flex-col border-r border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] shadow-2xl"
         >
           <h2 id={id} className="sr-only">
             {label}

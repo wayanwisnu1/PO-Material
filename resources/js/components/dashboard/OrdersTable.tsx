@@ -86,7 +86,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
         <h2 className="text-base font-bold text-[#2A211B]">
           Pesanan terbaru · <span className="text-[#6B5B4E]">{filtered.length} dari {orders.length}</span>
         </h2>
-        <div className="hide-scrollbar flex max-w-full gap-1.5 overflow-x-auto">
+        <div className="flex max-w-full flex-wrap gap-1.5">
           {STATUS_LIST.map((s) => (
             <button
               key={s}
@@ -113,7 +113,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="custom-scrollbar overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-y border-[#EFE4D4] bg-[#F9F3EA]">

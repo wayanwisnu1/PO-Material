@@ -669,7 +669,7 @@ export function AppDashboardShell({
   return (
     <div
       ref={rootRef}
-      className={cn(blockRoot, "flex h-full min-h-screen", className)}
+      className={cn(blockRoot, "flex h-dvh w-full overflow-hidden", className)}
       style={style}
       onKeyDown={onRootKeyDown}
     >
@@ -677,7 +677,7 @@ export function AppDashboardShell({
         <aside
           aria-label="Primary"
           className={cn(
-            "relative z-20 flex h-full shrink-0 flex-col border-r border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] transition-[width] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+            "relative z-20 flex h-full min-h-0 shrink-0 flex-col border-r border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] transition-[width] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
             collapsed ? "w-[64px]" : "w-[244px]",
           )}
         >
@@ -686,7 +686,7 @@ export function AppDashboardShell({
       )}
 
       <div
-        className="flex min-w-0 flex-1 flex-col"
+        className="flex min-h-0 min-w-0 flex-1 flex-col"
         inert={narrow && drawerOpen}
       >
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--bjork-border)] px-3 @3xl:px-5">
@@ -774,7 +774,7 @@ export function AppDashboardShell({
           </div>
         </header>
 
-        <main className="@container/main min-h-full flex-1 overflow-y-auto overflow-x-hidden hide-scrollbar overscroll-contain">
+        <main className="@container/main custom-scrollbar scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
           <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-3 pb-10 pt-5 @3xl:gap-5 @3xl:px-6 @3xl:pt-6">
             {customContent ? (
               customContent
@@ -917,7 +917,7 @@ function SidebarContent({
       <nav
         aria-label="Main"
         className={cn(
-          "hide-scrollbar flex-1 overflow-y-auto py-3",
+          "custom-scrollbar min-h-0 flex-1 overflow-y-auto py-3",
           collapsed ? "px-2" : "px-2.5",
         )}
       >
@@ -1290,7 +1290,7 @@ function RevenueChart({
           </div>
         </div>
       ) : (
-        <div className="mx-1 mb-1 mt-2 max-h-[236px] overflow-auto rounded-[12px]">
+        <div className="custom-scrollbar mx-1 mb-1 mt-2 max-h-[236px] overflow-auto rounded-[12px]">
           <table className="w-full text-[12.5px]">
             <caption className="sr-only">
               Revenue, {rangeLabel.toLowerCase()}
@@ -1548,7 +1548,7 @@ function OrdersTable({
           </span>
         </div>
         <div
-          className="hide-scrollbar -mx-1 flex max-w-full items-center gap-1 overflow-x-auto px-1"
+          className="-mx-1 flex max-w-full flex-wrap items-center gap-1 px-1"
           role="group"
           aria-label="Filter by status"
         >
@@ -1602,7 +1602,7 @@ function OrdersTable({
         </label>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="custom-scrollbar overflow-x-auto">
         <table className="w-full min-w-0 border-collapse text-[13px]">
           <caption className="sr-only">
             Recent orders, filterable and sortable by column

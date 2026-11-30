@@ -301,7 +301,7 @@ export default function BatuOrdersContent() {
       )}
 
       <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="w-full overflow-x-auto">
+        <div className="custom-scrollbar w-full overflow-x-auto">
           <table className="w-full divide-y divide-gray-200 table-auto">
             <thead className="bg-gray-50">
               <tr>

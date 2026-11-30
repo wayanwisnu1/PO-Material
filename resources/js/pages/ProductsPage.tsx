@@ -83,6 +83,7 @@ export default function ProductsPage() {
             )}
           </div>
           <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div className="custom-scrollbar overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -140,6 +141,7 @@ export default function ProductsPage() {
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       }

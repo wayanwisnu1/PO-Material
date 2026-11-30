@@ -119,9 +119,9 @@ export default function CreateOrderModal({ open, onClose, onCreateSuccess }: Cre
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] ">
-        <div className="p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-3xl overflow-hidden rounded-lg bg-white shadow-xl">
+        <div className="custom-scrollbar max-h-[90vh] overflow-y-auto p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-gray-900">Buat Purchase Order Baru</h2>
             <button

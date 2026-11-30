@@ -274,7 +274,7 @@ export default function DetailBatuOrderView({ orderId, onBack }: DetailBatuOrder
           <div className="px-6 py-4 border-b bg-gray-50">
             <h3 className="text-lg font-medium text-gray-900">Riwayat Perubahan (Admin Only)</h3>
           </div>
-          <div className="overflow-x-auto">
+          <div className="custom-scrollbar overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
