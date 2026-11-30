@@ -774,7 +774,7 @@ export function AppDashboardShell({
           </div>
         </header>
 
-        <main className="@container/main min-h-full flex-1 overflow-y-auto overscroll-contain">
+        <main className="@container/main min-h-full flex-1 overflow-y-auto overflow-x-hidden hide-scrollbar overscroll-contain">
           <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-3 pb-10 pt-5 @3xl:gap-5 @3xl:px-6 @3xl:pt-6">
             {customContent ? (
               customContent

@@ -142,23 +142,42 @@
         display: none;
     }
 
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: var(--bjork-thumb) var(--bjork-track);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: var(--bjork-track);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: var(--bjork-thumb);
+        border-radius: 4px;
+        border: 2px solid var(--bjork-track);
+    }
+
     /* SweetAlert2 - prevent body scroll & layout shift */
     html {
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
     }
 
     body {
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
         padding-right: 0 !important;
     }
 
     body.swal2-shown {
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
         padding-right: 0 !important;
     }
 
     body.swal2-no-backdrop {
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
         padding-right: 0 !important;
     }
 
@@ -169,6 +188,6 @@
 
     /* Prevent SweetAlert2 from hiding body overflow (causes scrollbar flash) */
     body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
-        overflow-y: scroll !important;
+        overflow-y: auto !important;
     }
 }

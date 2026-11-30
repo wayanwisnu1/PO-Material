@@ -2,23 +2,38 @@ import React, { useState, useEffect } from 'react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { User, Lock, Save, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+
+interface ProfileData {
+  id: number;
+  name: string;
+  email: string;
+}
 
 export default function Settings() {
+  const [profile, setProfile] = useState<ProfileData | null>(null);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/profile', {
-      headers: { 'Accept': 'application/json' }
-    })
+    fetch('/profile', { headers: { 'Accept': 'application/json' } })
       .then(res => res.json())
       .then(data => {
         if (data.data) {
+          setProfile(data.data);
           setName(data.data.name);
         }
-      });
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   }, []);
 
   const handleNavigate = (id: string) => {
@@ -43,17 +58,25 @@ export default function Settings() {
   };
 
     const handleUpdate = async () => {
+    setError('');
+    setSuccess(false);
+
+    if (!name.trim()) {
+      setError('Nama tidak boleh kosong');
+      return;
+    }
+
     if (password && password.length < 6) {
-      alert('Password minimal 6 karakter');
+      setError('Password minimal 6 karakter');
       return;
     }
 
     if (password && password !== passwordConfirmation) {
-      alert('Password konfirmasi tidak cocok');
+      setError('Password konfirmasi tidak cocok');
       return;
     }
 
-    setLoading(true);
+    setSaving(true);
     try {
       const res = await fetch('/profile', {
         method: 'PUT',
@@ -71,18 +94,18 @@ export default function Settings() {
 
       const data = await res.json();
       if (res.ok) {
-        alert('Profil berhasil diperbarui');
+        setSuccess(true);
         setPassword('');
         setPasswordConfirmation('');
-        // Refresh page to update name in sidebar
-        window.location.reload();
+        setProfile(prev => prev ? { ...prev, name } : null);
+        setTimeout(() => setSuccess(false), 3000);
       } else {
-        alert(data.message || 'Gagal memperbarui profil');
+        setError(data.message || 'Gagal memperbarui profil');
       }
     } catch (error) {
-      alert('Terjadi kesalahan koneksi');
+      setError('Terjadi kesalahan koneksi');
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
@@ -103,58 +126,111 @@ export default function Settings() {
       customContent={
         <div className="p-8 max-w-2xl mx-auto w-full">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-            <p className="mt-2 text-gray-600">Perbarui informasi profil dan keamanan akun Anda.</p>
+            <h1 className="text-2xl font-bold text-gray-900">Pengaturan Akun</h1>
+            <p className="mt-1 text-sm text-gray-500">Kelola informasi profil dan keamanan akun Anda.</p>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-6 space-y-6">
-              <div className="grid gap-2">
-                <label className="text-sm font-medium text-gray-700">Nama Lengkap</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Masukkan nama"
-                />
-              </div>
+          {success && (
+            <div className="mb-6 flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              Profil berhasil diperbarui.
+            </div>
+          )}
 
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Ganti Password</h3>
-                <div className="grid gap-4">
-                  <div className="grid gap-2">
-                    <label className="text-sm font-medium text-gray-700">Password Baru</label>
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Minimal 6 karakter"
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <label className="text-sm font-medium text-gray-700">Konfirmasi Password Baru</label>
-                    <input
-                      type="password"
-                      value={passwordConfirmation}
-                      onChange={(e) => setPasswordConfirmation(e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Ulangi password"
-                    />
-                  </div>
+          {error && (
+            <div className="mb-6 flex items-center gap-2 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {error}
+            </div>
+          )}
+
+          <div className="space-y-6">
+            {/* Profile Card */}
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <User className="h-4 w-4 text-gray-500" />
+                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Informasi Profil</h2>
+                </div>
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nama Lengkap</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Masukkan nama lengkap"
+                    disabled={loading}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={profile?.email || ''}
+                    disabled
+                    className="bg-gray-50 text-gray-500"
+                  />
+                  <p className="text-xs text-gray-400">Email tidak dapat diubah.</p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-gray-50 px-6 py-4 flex justify-end">
-              <button
+            {/* Security Card */}
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-gray-500" />
+                  <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Keamanan</h2>
+                </div>
+              </div>
+              <div className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password Baru</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Kosongkan jika tidak ingin mengubah"
+                  />
+                  <p className="text-xs text-gray-400">Minimal 6 karakter.</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password_confirmation">Konfirmasi Password</Label>
+                  <Input
+                    id="password_confirmation"
+                    type="password"
+                    value={passwordConfirmation}
+                    onChange={(e) => setPasswordConfirmation(e.target.value)}
+                    placeholder="Ulangi password baru"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end">
+              <Button
                 onClick={handleUpdate}
-                disabled={loading}
-                className="inline-flex items-center justify-center rounded-md bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
+                disabled={saving || loading}
+                className="gap-2"
               >
-                {loading ? 'Menyimpan...' : 'Simpan Perubahan'}
-              </button>
+                {saving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Menyimpan...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4" />
+                    Simpan Perubahan
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </div>
