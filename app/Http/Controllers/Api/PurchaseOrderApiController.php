@@ -77,7 +77,6 @@ class PurchaseOrderApiController extends Controller
         $recentOrders = (clone $baseQuery)
             ->with('customer')
             ->orderBy('created_at', 'desc')
-            ->limit(5)
             ->get()
             ->map(function($order) {
                 return [

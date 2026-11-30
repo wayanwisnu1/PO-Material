@@ -74,9 +74,9 @@ export function OrdersTable({ orders }: OrdersTableProps) {
     return c;
   }, [orders]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(filtered.length / 7));
   const current = Math.min(page, pages - 1);
-  const visible = filtered.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+  const visible = filtered.slice(current * 7, (current + 1) * 7);
 
   if (page > current) setPage(current);
 
@@ -84,7 +84,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
     <section className="rounded-[18px] border border-[#EFE4D4] bg-white shadow-[0_1px_3px_rgba(42,33,27,0.06)] transition-shadow duration-200 hover:shadow-[0_6px_18px_rgba(42,33,27,0.10)]">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-3">
         <h2 className="text-base font-bold text-[#2A211B]">
-          Pesanan terbaru · <span className="text-[#6B5B4E]">{filtered.length} dari {orders.length}</span>
+          Pesanan terbaru · <span className="text-[#6B5B4E]">{filtered.length} total</span>
         </h2>
         <div className="flex max-w-full flex-wrap gap-1.5">
           {STATUS_LIST.map((s) => (
@@ -177,7 +177,7 @@ export function OrdersTable({ orders }: OrdersTableProps) {
         <span className="tabular-nums">
           {filtered.length === 0
             ? '0 hasil'
-            : `${current * PAGE_SIZE + 1}–${Math.min(filtered.length, (current + 1) * PAGE_SIZE)} dari ${filtered.length}`}
+            : `${current * 7 + 1}–${Math.min(filtered.length, (current + 1) * 7)} dari ${filtered.length}`}
         </span>
         <div className="flex items-center gap-1">
           <button
