@@ -1,11 +1,13 @@
 import React from 'react';
 import AppDashboardShell, { sampleDashboardSeries } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import { useCurrentUser } from '@/lib/auth';
 
 export default function ProductsBatuPage() {
   const [products, setProducts] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const { canAny } = useCurrentUser();
+  const { canAny, loading: authLoading } = useCurrentUser();
+  const isLoading = loading || authLoading;
   const canCreate = canAny(['master.create']);
   const canEdit = canAny(['master.edit']);
   const canDelete = canAny(['master.delete']);
@@ -65,6 +67,10 @@ export default function ProductsBatuPage() {
       onNavigate={handleNavigate}
       customContent={
         <div className="space-y-4">
+          {isLoading ? (
+            <PageLoading message="Memuat data produk batu..." />
+          ) : (
+            <>
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Products Batu</h2>
@@ -93,9 +99,7 @@ export default function ProductsBatuPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {loading ? (
-                  <tr><td colSpan={3} className="px-6 py-4 text-center text-sm">Memuat...</td></tr>
-                ) : products.length === 0 ? (
+                {products.length === 0 ? (
                   <tr><td colSpan={3} className="px-6 py-4 text-center text-sm text-gray-500">Belum ada produk batu</td></tr>
                 ) : (
                   products.map((p) => (
@@ -135,6 +139,8 @@ export default function ProductsBatuPage() {
             </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       }
     />

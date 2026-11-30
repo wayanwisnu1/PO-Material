@@ -1,11 +1,13 @@
 import React from 'react';
 import AppDashboardShell, { sampleDashboardSeries } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import { useCurrentUser } from '@/lib/auth';
 
 export default function ProductsPage() {
   const [products, setProducts] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const { canAny } = useCurrentUser();
+  const { canAny, loading: authLoading } = useCurrentUser();
+  const isLoading = loading || authLoading;
   const canCreate = canAny(['master.create']);
   const canEdit = canAny(['master.edit']);
   const canDelete = canAny(['master.delete']);
@@ -64,6 +66,10 @@ export default function ProductsPage() {
       onNavigate={handleNavigate}
       customContent={
         <div className="space-y-4">
+          {isLoading ? (
+            <PageLoading message="Memuat data produk..." />
+          ) : (
+            <>
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Data Produk (Material)</h2>
@@ -94,9 +100,7 @@ export default function ProductsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {loading ? (
-                  <tr><td colSpan={5} className="px-6 py-4 text-center text-sm">Memuat...</td></tr>
-                ) : products.length === 0 ? (
+                {products.length === 0 ? (
                   <tr><td colSpan={5} className="px-6 py-4 text-center text-sm text-gray-500">Belum ada produk</td></tr>
                 ) : (
                   products.map((p) => (
@@ -142,6 +146,8 @@ export default function ProductsPage() {
             </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       }
     />

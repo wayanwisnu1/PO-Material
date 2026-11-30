@@ -3,6 +3,7 @@ import AppDashboardShell, {
   sampleDashboardSeries,
   type DashboardOrder,
 } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import { useCurrentUser } from '@/lib/auth';
 
 const customers: DashboardOrder[] = [
@@ -38,7 +39,8 @@ const customers: DashboardOrder[] = [
 export default function CustomersPage() {
   const [customers, setCustomers] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const { canAny } = useCurrentUser();
+  const { canAny, loading: authLoading } = useCurrentUser();
+  const isLoading = loading || authLoading;
   const canCreate = canAny(['master.create']);
   const canEdit = canAny(['master.edit']);
 
@@ -113,6 +115,10 @@ export default function CustomersPage() {
       onNavigate={handleNavigate}
       onRangeChange={(range) => console.log('range', range)}
       customContent={<div className="space-y-4">
+        {isLoading ? (
+          <PageLoading message="Memuat data customer..." />
+        ) : (
+          <>
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Data Customer</h2>
@@ -147,11 +153,7 @@ export default function CustomersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
-              {loading ? (
-                <tr>
-                  <td colSpan={9} className="px-3 py-4 text-center text-sm text-gray-500">Memuat...</td>
-                </tr>
-              ) : customers.length === 0 ? (
+              {customers.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-3 py-4 text-center text-sm text-gray-500">Kosong</td>
                 </tr>
@@ -201,6 +203,8 @@ export default function CustomersPage() {
           </table>
           </div>
         </div>
+          </>
+        )}
       </div>}
     />
   );

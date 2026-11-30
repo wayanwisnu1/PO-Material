@@ -5,8 +5,8 @@
 @section('content')
 <div class="flex justify-between items-center mb-6">
     <h1 class="text-3xl font-bold">Purchase Orders</h1>
-    <a href="{{ route('purchase-orders.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-        Buat PO Baru
+    <a href="/purchase-orders/create" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-4 rounded">
+      Buat PO Baru
     </a>
 </div>
 

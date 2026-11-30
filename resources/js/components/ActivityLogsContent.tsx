@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { PageLoading } from '@/components/ui/PageLoading';
 
 interface ChangeItem {
   field: string;
@@ -58,6 +59,10 @@ export default function ActivityLogsContent() {
     setExpandedId(expandedId === id ? null : id);
   };
 
+  if (loading) {
+    return <PageLoading message="Memuat activity logs..." />;
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -82,11 +87,7 @@ export default function ActivityLogsContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 bg-white">
-              {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">Memuat data...</td>
-                </tr>
-              ) : logs.length === 0 ? (
+              {logs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">Belum ada aktivitas tercatat.</td>
                 </tr>

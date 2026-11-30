@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PageLoading } from '@/components/ui/PageLoading';
 
 interface DetailProductHotmixViewProps {
   productId: string;
@@ -16,7 +17,7 @@ export default function DetailProductHotmixView({ productId, onCancel }: DetailP
       .catch(() => { alert('Gagal memuat'); setLoading(false); });
   }, [productId]);
 
-  if (loading) return <div className="p-8 text-center">Memuat...</div>;
+  if (loading) return <PageLoading message="Memuat detail produk hotmix..." />;
 
   return (
     <div className="space-y-6">

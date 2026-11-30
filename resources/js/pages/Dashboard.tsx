@@ -3,6 +3,7 @@ import { ShoppingBag, TrendingUp, Calendar } from 'lucide-react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import { Header } from '../components/dashboard/Header';
 import { AlertBanner } from '../components/dashboard/AlertBanner';
 import { KpiCard } from '../components/dashboard/KpiCard';
@@ -118,14 +119,7 @@ export default function Dashboard() {
       onRangeChange={(range) => setPeriod(range as typeof period)}
       customContent={
         <div className="space-y-6">
-          {loading && (
-            <div className="flex items-center justify-center py-12">
-              <div className="text-center">
-                <div className="mb-4 inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#C2410C] border-r-transparent"></div>
-                <p className="text-[#6B5B4E]">Memuat data dashboard...</p>
-              </div>
-            </div>
-          )}
+          {loading && <PageLoading message="Memuat data dashboard..." />}
 
           {!loading && stats && (
             <>

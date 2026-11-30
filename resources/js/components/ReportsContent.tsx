@@ -9,6 +9,7 @@ import { FileDown, Filter, ClipboardList, Box, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
+import { PageLoading } from '@/components/ui/PageLoading';
 
 interface PurchaseOrder {
   id: number;
@@ -151,6 +152,10 @@ export default function ReportsContent() {
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer]), `Laporan_Penjualan_${startDate}_ke_${endDate}.xlsx`);
   };
+
+  if (loading) {
+    return <PageLoading message="Memuat data laporan..." />;
+  }
 
   return (
     <div className="space-y-6">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PageLoading } from '@/components/ui/PageLoading';
 
 interface EditProductHotmixFormProps {
   productId: string;
@@ -59,7 +60,7 @@ export default function EditProductHotmixForm({ productId, onSuccess, onCancel }
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Memuat data...</div>;
+  if (loading) return <PageLoading message="Memuat data produk hotmix..." />;
 
   return (
     <div className="space-y-6">

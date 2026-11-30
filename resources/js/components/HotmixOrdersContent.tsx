@@ -266,10 +266,10 @@ export default function HotmixOrdersContent() {
           </button>
           <a
             href="/dashboard/create-hotmix-orders?from=hotmix-orders"
-            className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 shadow-sm transition-colors"
+            className="inline-flex items-center rounded-md bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 shadow-[0_4px_0_0_rgba(0,0,0,0.1)] active:translate-y-0.5 active:shadow-none transition-all"
           >
             <svg className="mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
             </svg>
             Buat PO Baru Hotmix
           </a>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PageLoading } from '@/components/ui/PageLoading';
 
 interface EditProductBatuFormProps {
   productId: string;
@@ -59,7 +60,7 @@ export default function EditProductBatuForm({ productId, onSuccess, onCancel }: 
     }
   };
 
-  if (loading) return <div className="p-8 text-center">Memuat data...</div>;
+  if (loading) return <PageLoading message="Memuat data produk batu..." />;
 
   return (
     <div className="space-y-6">

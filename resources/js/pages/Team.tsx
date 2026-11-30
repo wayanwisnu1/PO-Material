@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import Swal from 'sweetalert2';
 
 interface User {
@@ -179,6 +180,10 @@ export default function Team() {
       onRangeChange={(range) => console.log('range', range)}
       customContent={
         <div className="space-y-4">
+          {loading ? (
+            <PageLoading message="Memuat data team..." />
+          ) : (
+            <>
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Manajemen User (Team)</h2>
@@ -207,9 +212,7 @@ export default function Team() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 bg-white">
-                {loading ? (
-                  <tr><td colSpan={5} className="px-6 py-4 text-center">Memuat data...</td></tr>
-                ) : users.length === 0 ? (
+                {users.length === 0 ? (
                   <tr><td colSpan={5} className="px-6 py-4 text-center">Belum ada user.</td></tr>
                 ) : (
                   users.map((u) => (
@@ -263,6 +266,8 @@ export default function Team() {
               </tbody>
             </table>
           </div>
+            </>
+          )}
         </div>
       }
     />

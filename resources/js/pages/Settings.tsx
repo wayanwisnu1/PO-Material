@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
+import { PageLoading } from '@/components/ui/PageLoading';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -123,6 +124,9 @@ export default function Settings() {
       onNavigate={handleNavigate}
       onRangeChange={(range) => console.log('range', range)}
       customContent={
+        loading ? (
+          <PageLoading message="Memuat pengaturan akun..." />
+        ) : (
         <div className="p-8 max-w-2xl mx-auto w-full">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900">Pengaturan Akun</h1>
@@ -233,6 +237,7 @@ export default function Settings() {
             </div>
           </div>
         </div>
+        )
       }
     />
   );

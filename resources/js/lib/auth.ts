@@ -83,13 +83,19 @@ import { useEffect, useState } from 'react';
 
 export function useCurrentUser() {
   const [user, setUser] = useState<AuthUser | null>(cache);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     let alive = true;
     const load = () => {
-      refreshCurrentUser().then((u) => {
-        if (alive) setUser(u);
-      });
+      setLoading(true);
+      refreshCurrentUser()
+        .then((u) => {
+          if (alive) setUser(u);
+        })
+        .finally(() => {
+          if (alive) setLoading(false);
+        });
     };
     load();
     window.addEventListener(AUTH_UPDATED_EVENT, load);
@@ -102,7 +108,7 @@ export function useCurrentUser() {
   const canPermission = (permission: string): boolean => can(user, permission);
   const canAnyPermission = (permissions: string[]): boolean => canAny(user, permissions);
 
-  return { user, can: canPermission, canAny: canAnyPermission };
+  return { user, loading, can: canPermission, canAny: canAnyPermission };
 }
 
 export async function logout(): Promise<void> {
