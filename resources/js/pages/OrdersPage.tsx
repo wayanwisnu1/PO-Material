@@ -48,7 +48,6 @@ export default function OrdersPage() {
       'products-batu': '/products-batu',
       reports: '/reports',
       team: '/team',
-      integrations: '/integrations',
       settings: '/settings',
     };
     

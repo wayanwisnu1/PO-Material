@@ -18,7 +18,6 @@ export default defineConfig({
                 'resources/js/products.tsx',
                 'resources/js/reports.tsx',
                 'resources/js/team.tsx',
-                'resources/js/integrations.tsx',
                 'resources/js/settings.tsx',
                 'resources/js/customers.tsx',
                 'resources/js/create-customers.tsx',

@@ -89,7 +89,6 @@ export default function Suppliers() {
       'products-batu': '/products-batu',
       reports: '/reports',
       team: '/team',
-      integrations: '/integrations',
       settings: '/settings',
     };
     

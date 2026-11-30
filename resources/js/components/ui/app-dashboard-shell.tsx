@@ -207,13 +207,6 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
     label: "Workspace",
     items: [
       { id: "team", label: "Team", icon: UsersRound, permission: "user.manage" },
-      {
-        id: "integrations",
-        label: "Integrations",
-        icon: Blocks,
-        badge: "New",
-        permission: "user.manage",
-      },
       { id: "settings", label: "Settings", icon: Settings, permission: "user.manage" },
       {
         id: "activity-logs",

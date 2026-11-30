@@ -47,7 +47,6 @@ export default function Products() {
       'products-batu': '/products-batu',
       reports: '/reports',
       team: '/team',
-      integrations: '/integrations',
       settings: '/settings',
     };
     

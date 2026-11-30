@@ -19,7 +19,6 @@ export default function Reports() {
       'products-batu': '/products-batu',
       reports: '/reports',
       team: '/team',
-      integrations: '/integrations',
       settings: '/settings',
       'activity-logs': '/activity-logs',
     };

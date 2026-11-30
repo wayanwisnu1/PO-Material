@@ -48,7 +48,6 @@ export default function ProductsHotmixPage() {
       'products-batu': '/products-batu',
       reports: '/reports',
       team: '/team',
-      integrations: '/integrations',
       settings: '/settings',
     };
     if (routes[id]) window.location.href = routes[id];

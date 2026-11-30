@@ -22,7 +22,6 @@ Route::middleware(['auth'])->group(function () {
         Route::view('/dashboard/create-team', 'create-team')->name('create-team');
         Route::view('/dashboard/edit-team/{id}', 'edit-team')->name('edit-team');
         Route::view('/team', 'team')->name('team');
-        Route::view('/integrations', 'integrations')->name('integrations');
         Route::view('/settings', 'settings')->name('settings');
     });
 
