@@ -33,6 +33,7 @@ Route::middleware(['auth'])->group(function () {
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'profile_photo_url' => $user->profilePhotoUrl(),
                 ]
             ]);
         });

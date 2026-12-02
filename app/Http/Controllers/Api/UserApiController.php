@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class UserApiController extends Controller
@@ -22,6 +23,8 @@ class UserApiController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_profile_photo' => ['nullable', 'boolean'],
         ]);
 
         $user->name = $validated['name'];
@@ -29,9 +32,30 @@ class UserApiController extends Controller
             $user->password = Hash::make($validated['password']);
             $user->password_plain = $validated['password'];
         }
+
+        if ($request->boolean('remove_profile_photo') && $user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+            $user->profile_photo = null;
+        }
+
+        if ($request->hasFile('profile_photo')) {
+            if ($user->profile_photo) {
+                Storage::disk('public')->delete($user->profile_photo);
+            }
+            $user->profile_photo = $request->file('profile_photo')->store('profile-photos', 'public');
+        }
+
         $user->save();
 
-        return response()->json(['message' => 'Profil berhasil diperbarui.']);
+        return response()->json([
+            'message' => 'Profil berhasil diperbarui.',
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'profile_photo_url' => $user->profilePhotoUrl(),
+            ],
+        ]);
     }
 
     /**

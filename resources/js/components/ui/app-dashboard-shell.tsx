@@ -18,6 +18,7 @@ declare global {
     __HALCYON_PROFILE__?: {
       name: string;
       email: string;
+      profile_photo_url?: string | null;
       role: string | null;
     } | null;
     __HALCYON_PERMISSIONS__?: string[] | null;
@@ -486,6 +487,7 @@ export function AppDashboardShell({
   const [profile, setProfile] = useState<{
     name: string;
     email: string;
+    profile_photo_url?: string | null;
     role: string | null;
   } | null>(readCachedProfile());
 
@@ -511,11 +513,13 @@ export function AppDashboardShell({
             ? {
                 name: data.user.name ?? "",
                 email: data.user.email ?? "",
+                profile_photo_url: data.user.profile_photo_url ?? null,
                 role: data.user.role ?? null,
               }
             : null;
           if (nextProfile) {
             setProfile(nextProfile);
+            window.__HALCYON_PROFILE__ = nextProfile;
             try {
               window.sessionStorage.setItem(
                 "__halcyon_profile__",
@@ -852,7 +856,7 @@ function SidebarContent({
   mode: "rail" | "drawer";
   collapsed: boolean;
   workspace: { name: string; plan: string };
-  user: { name: string; email: string };
+  user: { name: string; email: string; profile_photo_url?: string | null };
   nav: DashboardNavGroup[];
   active: string;
   onNavigate: (id: string) => void;
@@ -1019,7 +1023,15 @@ function SidebarContent({
             )}
             aria-label={`Account: ${user.name}`}
           >
-            <InitialsAvatar name={user.name} size={28} />
+            {user.profile_photo_url ? (
+              <img
+                src={user.profile_photo_url}
+                alt={user.name}
+                className="size-7 shrink-0 rounded-full object-cover border border-[color:var(--bjork-border)]"
+              />
+            ) : (
+              <InitialsAvatar name={user.name} size={28} />
+            )}
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-medium leading-tight">
@@ -1034,6 +1046,7 @@ function SidebarContent({
           <IconButton
             label="Log out"
             size="sm"
+            className="cursor-pointer"
             onClick={() => {
               void onLogout?.();
             }}

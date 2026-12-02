@@ -22,6 +22,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'profile_photo',
         'password',
         'password_plain',
         'role_id',
@@ -55,6 +56,13 @@ class User extends Authenticatable
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    public function profilePhotoUrl(): ?string
+    {
+        return $this->profile_photo
+            ? '/storage/' . ltrim($this->profile_photo, '/')
+            : null;
     }
 
     /**

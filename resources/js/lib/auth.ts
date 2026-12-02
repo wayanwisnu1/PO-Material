@@ -2,6 +2,7 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  profile_photo_url?: string | null;
   role: string | null;
   permissions: string[];
 }

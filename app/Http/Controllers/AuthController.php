@@ -75,6 +75,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'profile_photo_url' => $user->profilePhotoUrl(),
                 'role' => $user->role?->name,
                 'permissions' => $user->permissionNames(),
             ],

@@ -1,22 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
 import { PageLoading } from '@/components/ui/PageLoading';
+import { notifyAuthUpdated } from '@/lib/auth';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { User, Lock, Save, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { User, Lock, Save, CheckCircle2, AlertCircle, Loader2, Camera, Trash2 } from 'lucide-react';
 
 interface ProfileData {
   id: number;
   name: string;
   email: string;
+  profile_photo_url?: string | null;
 }
 
 export default function Settings() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [name, setName] = useState('');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,6 +37,7 @@ export default function Settings() {
         if (data.data) {
           setProfile(data.data);
           setName(data.data.name);
+          setPhotoPreview(data.data.profile_photo_url || null);
         }
         setLoading(false);
       })
@@ -57,6 +64,35 @@ export default function Settings() {
     }
   };
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setError('File harus berupa gambar (JPG, PNG, atau WEBP)');
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError('Ukuran foto maksimal 2 MB');
+      return;
+    }
+
+    setError('');
+    setPhotoFile(file);
+    setRemovePhoto(false);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    setRemovePhoto(true);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
     const handleUpdate = async () => {
     setError('');
     setSuccess(false);
@@ -78,18 +114,27 @@ export default function Settings() {
 
     setSaving(true);
     try {
+      const formData = new FormData();
+      formData.append('_method', 'PUT');
+      formData.append('name', name);
+      if (password) {
+        formData.append('password', password);
+        formData.append('password_confirmation', passwordConfirmation);
+      }
+      if (photoFile) {
+        formData.append('profile_photo', photoFile);
+      }
+      if (removePhoto) {
+        formData.append('remove_profile_photo', '1');
+      }
+
       const res = await fetch('/profile', {
-        method: 'PUT',
+        method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Accept': 'application/json',
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
         },
-        body: JSON.stringify({
-          name,
-          password,
-          password_confirmation: passwordConfirmation
-        }),
+        body: formData,
       });
 
       const data = await res.json();
@@ -97,7 +142,12 @@ export default function Settings() {
         setSuccess(true);
         setPassword('');
         setPasswordConfirmation('');
-        setProfile(prev => prev ? { ...prev, name } : null);
+        setPhotoFile(null);
+        setRemovePhoto(false);
+        const updatedPhotoUrl = data.data?.profile_photo_url ?? null;
+        setPhotoPreview(updatedPhotoUrl);
+        setProfile(prev => prev ? { ...prev, name, profile_photo_url: updatedPhotoUrl } : null);
+        notifyAuthUpdated();
         setTimeout(() => setSuccess(false), 3000);
       } else {
         setError(data.message || 'Gagal memperbarui profil');
@@ -156,7 +206,59 @@ export default function Settings() {
                   <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Informasi Profil</h2>
                 </div>
               </div>
-              <div className="p-6 space-y-4">
+              <div className="p-6 space-y-5">
+                <div className="space-y-2">
+                  <Label>Foto Profil</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center">
+                      {photoPreview ? (
+                        <img
+                          src={photoPreview}
+                          alt={name || 'Foto Profil'}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <User className="h-9 w-9 text-gray-400" />
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={handlePhotoChange}
+                          className="hidden"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="gap-1.5"
+                        >
+                          <Camera className="h-4 w-4" />
+                          {photoPreview ? 'Ganti Foto' : 'Pilih Foto'}
+                        </Button>
+                        {photoPreview && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleRemovePhoto}
+                            className="gap-1.5 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                            Hapus Foto
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-400">
+                        Format JPG, PNG, atau WEBP. Maksimal 2 MB.
+                      </p>
+                    </div>
+                  </div>
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="name">Nama Lengkap</Label>
                   <Input
