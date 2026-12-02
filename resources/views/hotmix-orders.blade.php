@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
     <meta charset="utf-8">
@@ -13,6 +13,7 @@
             'name' => $__halcyonUser->name,
             'email' => $__halcyonUser->email,
             'role' => optional($__halcyonUser->role)->name,
+            'profile_photo_url' => $__halcyonUser->profilePhotoUrl(),
         ];
         $__halcyonPerms = $__halcyonUser->permissionNames();
     @endphp
