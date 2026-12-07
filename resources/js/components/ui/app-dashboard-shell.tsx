@@ -30,7 +30,6 @@ import {
   ArrowDownRight,
   ArrowUp,
   ArrowUpRight,
-  Bell,
   Blocks,
   ChartArea,
   ChartNoAxesCombined,
@@ -47,7 +46,6 @@ import {
   Package,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   Settings,
   ShoppingBag,
   Table2,
@@ -60,7 +58,6 @@ import {
   BlockDrawer,
   IconButton,
   InitialsAvatar,
-  Kbd,
   blockRoot,
   focusRing,
   useAnnouncer,
@@ -575,7 +572,6 @@ export function AppDashboardShell({
   const [active, setActive] = useState(defaultActive);
   const [range, setRange] = useState<DashboardRange>(defaultRange);
   const [query, setQuery] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
   const { announce, region } = useAnnouncer();
   const fmt = useFormatters(currency, locale);
 
@@ -619,16 +615,6 @@ export function AppDashboardShell({
     );
   };
 
-  const onRootKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
-      return;
-    const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, select, [contenteditable=true]"))
-      return;
-    event.preventDefault();
-    searchRef.current?.focus();
-  };
-
   const handleLogout = async () => {
     const token = document
       .querySelector('meta[name="csrf-token"]')
@@ -668,7 +654,6 @@ export function AppDashboardShell({
       ref={rootRef}
       className={cn(blockRoot, "flex h-dvh w-full overflow-hidden", className)}
       style={style}
-      onKeyDown={onRootKeyDown}
     >
       {!narrow && (
         <aside
@@ -715,60 +700,6 @@ export function AppDashboardShell({
               </li>
             </ol>
           </nav>
-
-          <div className="ml-auto flex items-center gap-1.5">
-            <label className="group relative hidden items-center @2xl:flex">
-              <span className="sr-only">Search orders</span>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-2.5 size-[15px] text-[color:var(--bjork-text-soft)]"
-              />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && query) {
-                    e.stopPropagation();
-                    setQuery("");
-                  }
-                }}
-                placeholder="Search orders"
-                className="h-8 w-[220px] rounded-[9px] border border-[color:var(--bjork-border)] bg-[var(--bjork-field)] pl-8 pr-8 text-[13px] text-[color:var(--bjork-text)] shadow-[var(--bjork-shadow-soft)] outline-none transition-[border-color,box-shadow,width] duration-200 ease-out placeholder:text-[color:var(--bjork-text-soft)] focus:w-[260px] focus-visible:border-[color:var(--bjork-accent)] focus-visible:ring-[3px] focus-visible:ring-[color:var(--bjork-accent-soft)] motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden"
-              />
-              <Kbd className="pointer-events-none absolute right-2 group-focus-within:opacity-0">
-                /
-              </Kbd>
-            </label>
-            <IconButton
-              label="Search orders"
-              className="@2xl:hidden"
-              onClick={() => {
-                const el = rootRef.current?.querySelector<HTMLInputElement>(
-                  "[data-mobile-search]",
-                );
-                el?.focus();
-              }}
-            >
-              <Search />
-            </IconButton>
-            <IconButton label="Notifications" className="relative">
-              <Bell />
-              <span
-                aria-hidden="true"
-                className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--bjork-accent)] ring-2 ring-[color:var(--bjork-bg)]"
-              />
-            </IconButton>
-            <BlockButton
-              variant="secondary"
-              size="sm"
-              className="hidden @md:inline-flex"
-            >
-              <Download aria-hidden="true" />
-              Export
-            </BlockButton>
-          </div>
         </header>
 
         <main className="@container/main custom-scrollbar scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
@@ -1588,24 +1519,6 @@ function OrdersTable({
             ),
           )}
         </div>
-      </div>
-
-      <div className="px-4 pb-3 @2xl/main:hidden">
-        <label className="relative flex items-center">
-          <span className="sr-only">Search orders</span>
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 size-[15px] text-[color:var(--bjork-text-soft)]"
-          />
-          <input
-            data-mobile-search
-            type="search"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search by name or order"
-            className="h-9 w-full rounded-[9px] border border-[color:var(--bjork-border)] bg-[var(--bjork-field)] pl-8 pr-3 text-[13px] outline-none placeholder:text-[color:var(--bjork-text-soft)] focus-visible:border-[color:var(--bjork-accent)] focus-visible:ring-[3px] focus-visible:ring-[color:var(--bjork-accent-soft)]"
-          />
-        </label>
       </div>
 
       <div className="custom-scrollbar overflow-x-auto">

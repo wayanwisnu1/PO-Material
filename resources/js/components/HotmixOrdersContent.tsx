@@ -38,8 +38,7 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
   cancelled: { label: 'Cancelled', className: 'bg-red-200 text-red-800' },
 };
 
-const getStatus = (status?: string) =>
-  STATUS_MAP[status || ''] || { label: status || '-', className: 'bg-gray-200 text-gray-800' };
+const getStatus = (status?: string) => STATUS_MAP[status || ''] || { label: status || '-', className: 'bg-gray-200 text-gray-800' };
 
 export default function HotmixOrdersContent() {
   const [orders, setOrders] = useState<PurchaseOrder[]>([]);
@@ -54,7 +53,7 @@ export default function HotmixOrdersContent() {
     fetch('/api/purchase-orders')
       .then(res => res.json())
       .then(data => {
-        setOrders((data.data || []).filter((order: PurchaseOrder) => 
+        setOrders((data.data || []).filter((order: PurchaseOrder) =>
           order.po_type === 'hotmix'
         ));
         setLoading(false);
@@ -89,10 +88,10 @@ export default function HotmixOrdersContent() {
     const worksheet = workbook.addWorksheet('Purchase Orders Hotmix');
 
     const headers = [
-      'Timestamp', 'Tanggal Pemesanan', 'Tanggal Kirim', 'Nama Marketing', 
-      'Nama Pelanggan/Perusahaan', 'Alamat Kantor', 'Alamat Proyek', 
-      'Contact Person', 'Nama Barang/Jenis Material', 'Jumlah', 
-      'Satuan', 'Harga Satuan', 'Total Harga', 'Jenis Transaksi', 
+      'Timestamp', 'Tanggal Pemesanan', 'Tanggal Kirim', 'Nama Marketing',
+      'Nama Pelanggan/Perusahaan', 'Alamat Kantor', 'Alamat Proyek',
+      'Contact Person', 'Nama Barang/Jenis Material', 'Jumlah',
+      'Satuan', 'Harga Satuan', 'Total Harga', 'Jenis Transaksi',
       'Tipe Pembayaran', 'Lokasi Sumber'
     ];
 
@@ -195,7 +194,6 @@ export default function HotmixOrdersContent() {
     grandTotalCell.font = { bold: true };
     grandTotalCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } };
     grandTotalCell.alignment = { horizontal: 'center', vertical: 'middle' };
-
     const buffer = await workbook.xlsx.writeBuffer();
     saveAs(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `hotmix-purchase-orders-${new Date().toISOString().split('T')[0]}.xlsx`);
   };
@@ -255,15 +253,6 @@ export default function HotmixOrdersContent() {
           <p className="mt-1 text-sm text-gray-600">Kelola Purchase Order Hotmix</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={handleExportSpreadsheet}
-            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors"
-          >
-            <svg className="mr-2 h-5 w-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Ekspor Spreadsheet (.xlsx)
-          </button>
           <a
             href="/dashboard/create-hotmix-orders?from=hotmix-orders"
             className="inline-flex items-center rounded-md bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-800 shadow-[0_4px_0_0_rgba(0,0,0,0.1)] active:translate-y-0.5 active:shadow-none transition-all"
@@ -407,8 +396,7 @@ export default function HotmixOrdersContent() {
                           >
                             Edit
                           </a>
-                        )}
-                        {canDelete && (
+                        )}{canDelete && (
                           <button
                             onClick={() => handleDelete(order.id)}
                             className="inline-flex items-center justify-center rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
