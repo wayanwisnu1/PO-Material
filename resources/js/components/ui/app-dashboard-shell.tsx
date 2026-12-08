@@ -567,7 +567,26 @@ export function AppDashboardShell({
       .filter((group) => group.items.length > 0);
   }, [nav, granted]);
 
-  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return defaultCollapsed;
+    try {
+      const saved = window.localStorage.getItem("halcyon:sidebar-collapsed");
+      return saved === null ? defaultCollapsed : saved === "true";
+    } catch {
+      return defaultCollapsed;
+    }
+  });
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("halcyon:sidebar-collapsed", String(next));
+      } catch {
+        /* ignore quota/private-mode errors */
+      }
+      return next;
+    });
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [active, setActive] = useState(defaultActive);
   const [range, setRange] = useState<DashboardRange>(defaultRange);
@@ -643,7 +662,7 @@ export function AppDashboardShell({
       nav={visibleNav}
       active={active}
       onNavigate={navigate}
-      onToggleCollapsed={() => setCollapsed((v) => !v)}
+      onToggleCollapsed={toggleCollapsed}
       onClose={() => setDrawerOpen(false)}
       onLogout={handleLogout}
     />
@@ -703,7 +722,12 @@ export function AppDashboardShell({
         </header>
 
         <main className="@container/main custom-scrollbar scrollbar-gutter-stable min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-          <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-3 pb-10 pt-5 @3xl:gap-5 @3xl:px-6 @3xl:pt-6">
+          <div
+            className={cn(
+              "mx-auto flex w-full flex-col gap-4 px-3 pb-10 pt-5 transition-[max-width] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none @3xl:gap-5 @3xl:px-6 @3xl:pt-6",
+              !narrow && collapsed ? "max-w-full" : "max-w-[1280px]",
+            )}
+          >
             {customContent ? (
               customContent
             ) : (
