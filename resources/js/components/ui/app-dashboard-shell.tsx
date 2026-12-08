@@ -1012,6 +1012,7 @@ function SidebarContent({
             <IconButton
               label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               size="sm"
+              className="cursor-pointer"
               onClick={onToggleCollapsed}
               aria-expanded={!collapsed}
             >
