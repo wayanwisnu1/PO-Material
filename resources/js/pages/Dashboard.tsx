@@ -18,6 +18,7 @@ import {
   formatCurrency,
   formatDateRangeLabel,
   getPeriodBounds,
+  toISODate,
   toNumber,
   Order,
 } from '../components/dashboard/utils';
@@ -125,10 +126,19 @@ export default function Dashboard() {
       bounds.bucketMode
     );
 
+    const endMonthKey = toISODate(bounds.end).slice(0, 7);
+    const prevMonthDate = new Date(bounds.end.getFullYear(), bounds.end.getMonth() - 1, 1);
+    const prevMonthKey = toISODate(prevMonthDate).slice(0, 7);
+    const monthlyOrders = filteredOrders.filter((o) => o.date.startsWith(endMonthKey)).length;
+    const prevMonthlyOrders = allOrders.filter((o) => o.date.startsWith(prevMonthKey)).length;
+    const monthlyDelta = calcDelta(monthlyOrders, prevMonthlyOrders);
+
     return {
       dateRangeLabel: formatDateRangeLabel(bounds.start, bounds.end),
       totalOrders,
       ordersDelta,
+      monthlyOrders,
+      monthlyDelta,
       totalRevenue,
       revenueDelta,
       pendingOrders,
@@ -138,8 +148,6 @@ export default function Dashboard() {
       recentOrders: filteredOrders,
     };
   }, [allOrders, period, customRange]);
-
-  const monthlyOrders = stats?.monthly_orders ?? 0;
 
   const handleNavigate = (id: string) => {
     const routes: Record<string, string> = {
@@ -205,8 +213,8 @@ export default function Dashboard() {
                 />
                 <KpiCard
                   label="Pesanan Bulan Ini"
-                  value={monthlyOrders.toString()}
-                  delta={0}
+                  value={periodData.monthlyOrders.toString()}
+                  delta={periodData.monthlyDelta}
                   icon={<Calendar className="h-5 w-5" />}
                   iconBg="bg-blue-100"
                   iconColor="text-blue-600"
