@@ -1,13 +1,21 @@
 import React from 'react';
-import { PeriodFilter, type Period } from './PeriodFilter';
+import { PeriodFilter, type CustomDateRange, type Period } from './PeriodFilter';
 
 interface HeaderProps {
   period: Period;
   onPeriodChange: (p: Period) => void;
+  customRange?: CustomDateRange;
+  onCustomRangeChange?: (range: CustomDateRange) => void;
   dateRange: string;
 }
 
-export function Header({ period, onPeriodChange, dateRange }: HeaderProps) {
+export function Header({
+  period,
+  onPeriodChange,
+  customRange,
+  onCustomRangeChange,
+  dateRange,
+}: HeaderProps) {
   return (
     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
       <div>
@@ -18,7 +26,12 @@ export function Header({ period, onPeriodChange, dateRange }: HeaderProps) {
           {dateRange} · dibandingkan dengan periode sebelumnya
         </p>
       </div>
-      <PeriodFilter selected={period} onChange={onPeriodChange} />
+      <PeriodFilter
+        selected={period}
+        onChange={onPeriodChange}
+        customRange={customRange}
+        onCustomRangeChange={onCustomRangeChange}
+      />
     </div>
   );
 }
