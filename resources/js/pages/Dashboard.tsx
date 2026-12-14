@@ -1,16 +1,27 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ShoppingBag, TrendingUp, Calendar } from 'lucide-react';
 import AppDashboardShell, {
   sampleDashboardSeries,
 } from '@/components/ui/app-dashboard-shell';
 import { PageLoading } from '@/components/ui/PageLoading';
 import { Header } from '../components/dashboard/Header';
+import { type CustomDateRange, type Period } from '../components/dashboard/PeriodFilter';
 import { AlertBanner } from '../components/dashboard/AlertBanner';
 import { KpiCard } from '../components/dashboard/KpiCard';
 import { RevenueChart, DailyRevenuePoint } from '../components/dashboard/RevenueChart';
 import { ProductRevenue, ProductRevenueItem } from '../components/dashboard/ProductRevenue';
 import { OrdersTable } from '../components/dashboard/OrdersTable';
-import { formatCurrency, toNumber, Order } from '../components/dashboard/utils';
+import {
+  buildChartSeries,
+  calcDelta,
+  filterOrdersByRange,
+  formatCurrency,
+  formatDateRangeLabel,
+  getPeriodBounds,
+  toISODate,
+  toNumber,
+  Order,
+} from '../components/dashboard/utils';
 
 export interface DashboardStats {
   total_orders: number;
@@ -35,7 +46,8 @@ export interface DashboardStats {
 }
 
 export default function Dashboard() {
-  const [period, setPeriod] = useState<'7d' | '30d' | '90d' | '12m'>('7d');
+  const [period, setPeriod] = useState<Period>('7d');
+  const [customRange, setCustomRange] = useState<CustomDateRange | undefined>(undefined);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -57,31 +69,85 @@ export default function Dashboard() {
     fetchStats();
   }, []);
 
-  const totalOrders = stats?.total_orders ?? 0;
-  const monthlyOrders = stats?.monthly_orders ?? 0;
-  const totalRevenue = toNumber(stats?.total_revenue);
-  const pendingOrders = stats?.pending_count ?? 0;
-  const submittedOrders = stats?.submitted_count ?? 0;
+  const allOrders: Order[] = useMemo(
+    () =>
+      stats?.recent_orders?.map((o) => ({
+        id: o.id,
+        customer: o.customer,
+        product: o.email,
+        status: o.status,
+        location: o.channel,
+        date: o.date,
+        amount: toNumber(o.amount),
+      })) ?? [],
+    [stats]
+  );
 
-  const productRevenue: ProductRevenueItem[] = [
-    { label: 'Beton', value: toNumber(stats?.revenue_beton), color: '#C2410C' },
-    { label: 'Batu', value: toNumber(stats?.revenue_batu), color: '#1D5FA8' },
-    { label: 'Hotmix', value: toNumber(stats?.revenue_hotmix), color: '#0F6B3A' },
-  ];
+  const periodData = useMemo(() => {
+    const bounds = getPeriodBounds(period, customRange);
+    const filteredOrders = filterOrdersByRange(allOrders, bounds.start, bounds.end);
+    const prevOrders = filterOrdersByRange(allOrders, bounds.prevStart, bounds.prevEnd);
 
-  const dailyRevenue: DailyRevenuePoint[] =
-    stats?.chart_data?.map((d) => ({ label: d.name, value: toNumber(d.value) })) ?? [];
+    const totalOrders = filteredOrders.length;
+    const prevTotalOrders = prevOrders.length;
+    const ordersDelta = calcDelta(totalOrders, prevTotalOrders);
 
-  const recentOrders: Order[] =
-    stats?.recent_orders?.map((o) => ({
-      id: o.id,
-      customer: o.customer,
-      product: o.email,
-      status: o.status,
-      location: o.channel,
-      date: o.date,
-      amount: o.amount,
-    })) ?? [];
+    const totalRevenue = filteredOrders.reduce((sum, o) => sum + toNumber(o.amount), 0);
+    const prevTotalRevenue = prevOrders.reduce((sum, o) => sum + toNumber(o.amount), 0);
+    const revenueDelta = calcDelta(totalRevenue, prevTotalRevenue);
+
+    const normalizeStatus = (s: string) => {
+      const lower = (s || '').toLowerCase().trim();
+      return lower === 'submited' ? 'submitted' : lower;
+    };
+
+    const pendingOrders = filteredOrders.filter(
+      (o) => normalizeStatus(o.status) === 'pending'
+    ).length;
+    const submittedOrders = filteredOrders.filter(
+      (o) => normalizeStatus(o.status) === 'submitted'
+    ).length;
+
+    const sumByProduct = (type: string) =>
+      filteredOrders
+        .filter((o) => (o.product || '').toLowerCase().trim() === type)
+        .reduce((sum, o) => sum + toNumber(o.amount), 0);
+
+    const productRevenue: ProductRevenueItem[] = [
+      { label: 'Beton', value: sumByProduct('beton'), color: '#C2410C' },
+      { label: 'Batu', value: sumByProduct('batu'), color: '#1D5FA8' },
+      { label: 'Hotmix', value: sumByProduct('hotmix'), color: '#0F6B3A' },
+    ];
+
+    const dailyRevenue: DailyRevenuePoint[] = buildChartSeries(
+      filteredOrders,
+      bounds.start,
+      bounds.end,
+      bounds.bucketMode
+    );
+
+    const endMonthKey = toISODate(bounds.end).slice(0, 7);
+    const prevMonthDate = new Date(bounds.end.getFullYear(), bounds.end.getMonth() - 1, 1);
+    const prevMonthKey = toISODate(prevMonthDate).slice(0, 7);
+    const monthlyOrders = filteredOrders.filter((o) => o.date.startsWith(endMonthKey)).length;
+    const prevMonthlyOrders = allOrders.filter((o) => o.date.startsWith(prevMonthKey)).length;
+    const monthlyDelta = calcDelta(monthlyOrders, prevMonthlyOrders);
+
+    return {
+      dateRangeLabel: formatDateRangeLabel(bounds.start, bounds.end),
+      totalOrders,
+      ordersDelta,
+      monthlyOrders,
+      monthlyDelta,
+      totalRevenue,
+      revenueDelta,
+      pendingOrders,
+      submittedOrders,
+      productRevenue,
+      dailyRevenue,
+      recentOrders: filteredOrders,
+    };
+  }, [allOrders, period, customRange]);
 
   const handleNavigate = (id: string) => {
     const routes: Record<string, string> = {
@@ -126,32 +192,37 @@ export default function Dashboard() {
               <Header
                 period={period}
                 onPeriodChange={setPeriod}
-                dateRange="11–17 Nov 2026"
+                customRange={customRange}
+                onCustomRangeChange={setCustomRange}
+                dateRange={periodData.dateRangeLabel}
               />
 
-              <AlertBanner pending={pendingOrders} submitted={submittedOrders} />
+              <AlertBanner
+                pending={periodData.pendingOrders}
+                submitted={periodData.submittedOrders}
+              />
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <KpiCard
                   label="Total Pesanan"
-                  value={totalOrders.toString()}
-                  delta={0}
+                  value={periodData.totalOrders.toString()}
+                  delta={periodData.ordersDelta}
                   icon={<ShoppingBag className="h-5 w-5" />}
                   iconBg="bg-orange-100"
                   iconColor="text-orange-600"
                 />
                 <KpiCard
                   label="Pesanan Bulan Ini"
-                  value={monthlyOrders.toString()}
-                  delta={0}
+                  value={periodData.monthlyOrders.toString()}
+                  delta={periodData.monthlyDelta}
                   icon={<Calendar className="h-5 w-5" />}
                   iconBg="bg-blue-100"
                   iconColor="text-blue-600"
                 />
                 <KpiCard
                   label="Pendapatan Total"
-                  value={formatCurrency(totalRevenue)}
-                  delta={null}
+                  value={formatCurrency(periodData.totalRevenue)}
+                  delta={periodData.revenueDelta}
                   icon={<TrendingUp className="h-5 w-5" />}
                   iconBg="bg-green-100"
                   iconColor="text-green-600"
@@ -159,11 +230,11 @@ export default function Dashboard() {
               </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.8fr,1fr]">
-                <RevenueChart data={dailyRevenue} total={totalRevenue} />
-                <ProductRevenue data={productRevenue} />
+                <RevenueChart data={periodData.dailyRevenue} total={periodData.totalRevenue} />
+                <ProductRevenue data={periodData.productRevenue} />
               </div>
 
-              <OrdersTable orders={recentOrders} />
+              <OrdersTable orders={periodData.recentOrders} />
             </>
           )}
 
