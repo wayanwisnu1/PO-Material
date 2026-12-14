@@ -22,7 +22,10 @@ export default function GamifiedLoginCard() {
   const [loading, setLoading] = React.useState(false)
   const [particles, setParticles] = React.useState<ConfettiParticle[]>([])
 
-  const handleLogin = async () => {
+  const handleLogin = async (e?: React.FormEvent) => {
+    e?.preventDefault()
+    if (loading || success) return
+
     setError(null)
 
     if (!email || !password) {
@@ -106,50 +109,52 @@ export default function GamifiedLoginCard() {
           {success ? "Welcome!" : "Sign In"}
         </h2>
 
-        <div className="flex flex-col gap-4 mt-2">
-          <div className="space-y-1">
-            <Label htmlFor="email" className="text-gray-300">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43]"
-              disabled={loading}
-            />
+        <form onSubmit={handleLogin} className="flex flex-col gap-6" noValidate>
+          <div className="flex flex-col gap-4 mt-2">
+            <div className="space-y-1">
+              <Label htmlFor="email" className="text-gray-300">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43]"
+                disabled={loading}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="password" className="text-gray-300">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="********"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43]"
+                disabled={loading}
+              />
+            </div>
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="password" className="text-gray-300">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="********"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43]"
-              disabled={loading}
-            />
-          </div>
-        </div>
 
-        {error && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-sm text-center text-red-500"
+          {error && (
+            <motion.div 
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-sm text-center text-red-500"
+            >
+              {error}
+            </motion.div>
+          )}
+
+          <Button
+            type="submit"
+            className="w-full mt-4 bg-[#ec7d43] hover:bg-[#d96a2d] text-white"
+            disabled={loading || success}
           >
-            {error}
-          </motion.div>
-        )}
-
-        <Button
-          className="w-full mt-4 bg-[#ec7d43] hover:bg-[#d96a2d] text-white"
-          onClick={handleLogin}
-          disabled={loading || success}
-        >
-          {success ? "Logged In!" : loading ? "Logging in..." : "Login"}
-        </Button>
+            {success ? "Logged In!" : loading ? "Logging in..." : "Login"}
+          </Button>
+        </form>
 
         {!success && (
           <p className="text-center text-sm text-gray-400 mt-2">
