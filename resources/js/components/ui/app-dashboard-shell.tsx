@@ -567,22 +567,26 @@ export function AppDashboardShell({
       .filter((group) => group.items.length > 0);
   }, [nav, granted]);
 
+  const SIDEBAR_COLLAPSED_STORAGE_KEY = "app.sidebar.collapsed";
+
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === "undefined") return defaultCollapsed;
     try {
-      const saved = window.localStorage.getItem("halcyon:sidebar-collapsed");
-      return saved === null ? defaultCollapsed : saved === "true";
+      const stored = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+      if (stored === "true") return true;
+      if (stored === "false") return false;
     } catch {
-      return defaultCollapsed;
+      /* ignore storage access errors */
     }
+    return defaultCollapsed;
   });
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
       try {
-        window.localStorage.setItem("halcyon:sidebar-collapsed", String(next));
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(next));
       } catch {
-        /* ignore quota/private-mode errors */
+        /* ignore storage access errors */
       }
       return next;
     });
