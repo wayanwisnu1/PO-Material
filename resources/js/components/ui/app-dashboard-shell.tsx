@@ -567,7 +567,34 @@ export function AppDashboardShell({
       .filter((group) => group.items.length > 0);
   }, [nav, granted]);
 
-  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "app.sidebar.collapsed";
+
+function readInitialCollapsed(fallback: boolean): boolean {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const stored = window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY);
+    if (stored === "true") return true;
+    if (stored === "false") return false;
+  } catch {
+    /* ignore storage access errors */
+  }
+  return fallback;
+}
+
+  const [collapsed, setCollapsed] = useState(() =>
+    readInitialCollapsed(defaultCollapsed),
+  );
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(next));
+      } catch {
+        /* ignore storage access errors */
+      }
+      return next;
+    });
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [active, setActive] = useState(defaultActive);
   const [range, setRange] = useState<DashboardRange>(defaultRange);
@@ -643,7 +670,7 @@ export function AppDashboardShell({
       nav={visibleNav}
       active={active}
       onNavigate={navigate}
-      onToggleCollapsed={() => setCollapsed((v) => !v)}
+      onToggleCollapsed={toggleCollapsed}
       onClose={() => setDrawerOpen(false)}
       onLogout={handleLogout}
     />
