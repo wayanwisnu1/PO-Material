@@ -28,7 +28,7 @@ export default function GamifiedLoginCard() {
 
     setError(null)
 
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setError("Email dan password wajib diisi.")
       return
     }
@@ -47,9 +47,23 @@ export default function GamifiedLoginCard() {
       })
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
+        const errorData = await response.json().catch(() => ({}))
         setLoading(false)
-        setError(errorData.message || errorData.errors?.email?.[0] || "Email atau password salah.")
+
+        if (response.status === 419) {
+          setError("Sesi halaman telah kedaluwarsa. Silakan muat ulang halaman dan coba lagi.")
+        } else if (response.status === 429) {
+          setError("Terlalu banyak percobaan login. Silakan tunggu beberapa saat sebelum mencoba lagi.")
+        } else if (response.status >= 500) {
+          setError("Terjadi kesalahan pada server. Silakan coba lagi nanti.")
+        } else {
+          setError(
+            errorData.errors?.email?.[0] ||
+            errorData.errors?.password?.[0] ||
+            errorData.message ||
+            "Email atau password yang Anda masukkan salah."
+          )
+        }
         return
       }
 
@@ -71,8 +85,8 @@ export default function GamifiedLoginCard() {
           window.location.href = data.redirect
         }
       }, 1200)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan.")
+    } catch {
+      setError("Gagal terhubung ke server. Silakan periksa koneksi internet Anda.")
     } finally {
       setLoading(false)
     }
@@ -141,7 +155,8 @@ export default function GamifiedLoginCard() {
             <motion.div 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-sm text-center text-red-500"
+              role="alert"
+              className="p-3 rounded-lg bg-red-500/10 border border-red-500/50 text-sm text-center text-red-400"
             >
               {error}
             </motion.div>
