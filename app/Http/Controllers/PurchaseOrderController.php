@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\PoItem;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 
 class PurchaseOrderController extends Controller
@@ -48,6 +49,14 @@ class PurchaseOrderController extends Controller
 
         $po = PurchaseOrder::create($validated);
 
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $po->id,
+            'Menambahkan data PO ' . ($po->po_number ?? ''),
+            null,
+            ActivityLogger::snapshot($po),
+        );
+
         return redirect()->route('purchase-orders.show', $po)->with('success', 'PO berhasil dibuat');
     }
 
@@ -75,6 +84,8 @@ class PurchaseOrderController extends Controller
      */
     public function update(Request $request, PurchaseOrder $purchaseOrder)
     {
+        $oldData = ActivityLogger::snapshot($purchaseOrder);
+
         $validated = $request->validate([
             'po_number' => 'required|string|unique:purchase_orders,po_number,' . $purchaseOrder->id,
             'po_date' => 'required|date',
@@ -91,6 +102,14 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->update($validated);
 
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $purchaseOrder->id,
+            'Update PO: ' . ($purchaseOrder->po_number ?? ''),
+            $oldData,
+            ActivityLogger::snapshot($purchaseOrder->fresh()),
+        );
+
         return redirect()->route('purchase-orders.show', $purchaseOrder)->with('success', 'PO berhasil diupdate');
     }
 
@@ -99,6 +118,14 @@ class PurchaseOrderController extends Controller
      */
     public function destroy(PurchaseOrder $purchaseOrder)
     {
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $purchaseOrder->id,
+            'Menghapus data PO ' . ($purchaseOrder->po_number ?? ''),
+            ActivityLogger::snapshot($purchaseOrder),
+            null,
+        );
+
         $purchaseOrder->delete();
         return redirect()->route('purchase-orders.index')->with('success', 'PO berhasil dihapus');
     }
@@ -124,6 +151,14 @@ class PurchaseOrderController extends Controller
 
         $purchaseOrder->updateTotalAmount();
 
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $purchaseOrder->id,
+            'Menambah item pada PO ' . ($purchaseOrder->po_number ?? ''),
+            null,
+            ActivityLogger::snapshot($purchaseOrder->fresh()),
+        );
+
         return redirect()->route('purchase-orders.show', $purchaseOrder)->with('success', 'Item berhasil ditambah');
     }
 
@@ -134,6 +169,14 @@ class PurchaseOrderController extends Controller
     {
         $item->delete();
         $purchaseOrder->updateTotalAmount();
+
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $purchaseOrder->id,
+            'Menghapus item pada PO ' . ($purchaseOrder->po_number ?? ''),
+            ActivityLogger::snapshot($purchaseOrder->fresh()),
+            null,
+        );
 
         return redirect()->route('purchase-orders.show', $purchaseOrder)->with('success', 'Item berhasil dihapus');
     }

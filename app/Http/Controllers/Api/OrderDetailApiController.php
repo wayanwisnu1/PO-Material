@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\PurchaseOrder;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -28,6 +29,7 @@ class OrderDetailApiController extends Controller
     public function update($id, Request $request)
     {
         $order = PurchaseOrder::findOrFail($id);
+        $oldData = ActivityLogger::snapshot($order);
 
         $validated = $request->validate([
             'po_number' => 'required|string|unique:purchase_orders,po_number,' . $id,
@@ -56,6 +58,14 @@ class OrderDetailApiController extends Controller
         }
 
         $order->update($validated);
+
+        ActivityLogger::log(
+            'PurchaseOrder',
+            $order->id,
+            'Update PO: ' . $order->po_number,
+            $oldData,
+            ActivityLogger::snapshot($order->fresh()),
+        );
 
         return response()->json([
             'message' => 'PO berhasil diperbarui',

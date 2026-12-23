@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,14 @@ class CustomerDetailApiController extends Controller
         $validated['created_by'] = Auth::id();
         $customer = Customer::create($validated);
 
+        ActivityLogger::log(
+            'Customer',
+            $customer->id,
+            'Menambahkan data Customer: ' . $customer->name,
+            null,
+            ActivityLogger::snapshot($customer),
+        );
+
         return response()->json([
             'message' => 'Customer berhasil dibuat',
             'data' => $customer
@@ -41,6 +50,7 @@ class CustomerDetailApiController extends Controller
     public function update($id, Request $request)
     {
         $customer = Customer::findOrFail($id);
+        $oldData = ActivityLogger::snapshot($customer);
 
         $validated = $request->validate([
             'name' => 'required|string|unique:customers,name,' . $id,
@@ -52,6 +62,14 @@ class CustomerDetailApiController extends Controller
 
         $validated['updated_by'] = Auth::id();
         $customer->update($validated);
+
+        ActivityLogger::log(
+            'Customer',
+            $customer->id,
+            'Update Customer: ' . $customer->name,
+            $oldData,
+            ActivityLogger::snapshot($customer->fresh()),
+        );
 
         return response()->json([
             'message' => 'Customer berhasil diperbarui',

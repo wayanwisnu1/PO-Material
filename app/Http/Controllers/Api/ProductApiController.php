@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 
 use App\Models\User;
@@ -26,6 +27,15 @@ class ProductApiController extends Controller
         $validated['price'] = $validated['price'] ?? 0;
         $validated['created_by'] = Auth::id();
         $product = Product::create($validated);
+
+        ActivityLogger::log(
+            'Product',
+            $product->id,
+            'Menambahkan data Produk: ' . $product->name,
+            null,
+            ActivityLogger::snapshot($product),
+        );
+
         return response()->json(['message' => 'Produk berhasil dibuat', 'data' => $product], 201);
     }
 
@@ -37,6 +47,8 @@ class ProductApiController extends Controller
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        $oldData = ActivityLogger::snapshot($product);
+
         $validated = $request->validate([
             'name' => 'required|string|unique:products,name,' . $id,
             'description' => 'nullable|string',
@@ -45,12 +57,32 @@ class ProductApiController extends Controller
         $validated['price'] = $validated['price'] ?? 0;
         $validated['updated_by'] = Auth::id();
         $product->update($validated);
+
+        ActivityLogger::log(
+            'Product',
+            $product->id,
+            'Update Produk: ' . $product->name,
+            $oldData,
+            ActivityLogger::snapshot($product->fresh()),
+        );
+
         return response()->json(['message' => 'Produk berhasil diperbarui', 'data' => $product]);
     }
 
     public function destroy($id)
     {
-        Product::findOrFail($id)->delete();
+        $product = Product::findOrFail($id);
+
+        ActivityLogger::log(
+            'Product',
+            $product->id,
+            'Menghapus data Produk: ' . $product->name,
+            ActivityLogger::snapshot($product),
+            null,
+        );
+
+        $product->delete();
+
         return response()->json(['message' => 'Produk berhasil dihapus']);
     }
 }

@@ -167,6 +167,7 @@ class PurchaseOrderApiController extends Controller
         // Log Activity: data baru dibuat
         \App\Models\ActivityLog::create([
             'user_id' => Auth::id(),
+            'user_name' => Auth::user()?->name,
             'subject_type' => 'PurchaseOrder',
             'subject_id' => $order->id,
             'description' => 'Menambahkan data PO ' . $order->po_number,
@@ -243,6 +244,7 @@ class PurchaseOrderApiController extends Controller
         // Log Activity
         \App\Models\ActivityLog::create([
             'user_id' => Auth::id(),
+            'user_name' => Auth::user()?->name,
             'subject_type' => 'PurchaseOrder',
             'subject_id' => $order->id,
             'description' => 'Update PO: ' . $order->po_number,
@@ -271,6 +273,7 @@ class PurchaseOrderApiController extends Controller
         // Log Activity: data dihapus
         \App\Models\ActivityLog::create([
             'user_id' => Auth::id(),
+            'user_name' => Auth::user()?->name,
             'subject_type' => 'PurchaseOrder',
             'subject_id' => $order->id,
             'description' => 'Menghapus data PO ' . $order->po_number,

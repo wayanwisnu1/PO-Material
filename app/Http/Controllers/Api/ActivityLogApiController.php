@@ -142,7 +142,9 @@ class ActivityLogApiController extends Controller
             return [
                 'id' => $log->id,
                 'created_at' => $log->created_at,
-                'user' => $log->user ? ['name' => $log->user->name] : null,
+                'user' => $log->user
+                    ? ['name' => $log->user->name]
+                    : ($log->user_name ? ['name' => $log->user_name] : null),
                 'action_key' => $actionKey,
                 'action' => ucfirst($actionKey),
                 'module' => $moduleLabel,

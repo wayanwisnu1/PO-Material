@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -187,6 +188,14 @@ class UserApiController extends Controller
 
         $this->syncPermissions($user, $validated['permissions'] ?? []);
 
+        ActivityLogger::log(
+            'User',
+            $user->id,
+            'Menambahkan User: ' . $user->name,
+            null,
+            ActivityLogger::snapshot($user->fresh()),
+        );
+
         return response()->json([
             'message' => 'User berhasil dibuat.',
             'data' => [
@@ -214,6 +223,7 @@ class UserApiController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $oldData = ActivityLogger::snapshot($user);
 
         if ($user->id === auth()->id() && !auth()->user()->hasRole('superadmin')) {
             return response()->json(['message' => 'Tidak bisa mengedit akun sendiri.'], 403);
@@ -244,6 +254,14 @@ class UserApiController extends Controller
             $this->syncPermissions($user, $validated['permissions'] ?? []);
         }
 
+        ActivityLogger::log(
+            'User',
+            $user->id,
+            'Update User: ' . $user->name,
+            $oldData,
+            ActivityLogger::snapshot($user->fresh()),
+        );
+
         return response()->json([
             'message' => 'User berhasil diperbarui.',
             'data' => [
@@ -272,8 +290,16 @@ class UserApiController extends Controller
             return response()->json(['message' => 'Tidak bisa menonaktifkan akun sendiri.'], 403);
         }
 
-        $user->is_active = !$user->is_active;
+        $user->is_active = ! $user->is_active;
         $user->save();
+
+        ActivityLogger::log(
+            'User',
+            $user->id,
+            ($user->is_active ? 'Mengaktifkan' : 'Menonaktifkan') . ' User: ' . $user->name,
+            ['is_active' => ! $user->is_active],
+            ['is_active' => $user->is_active],
+        );
 
         $status = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -299,6 +325,14 @@ class UserApiController extends Controller
         }
 
         $user->delete();
+
+        ActivityLogger::log(
+            'User',
+            $user->id,
+            'Menghapus User: ' . $user->name,
+            ActivityLogger::snapshot($user),
+            null,
+        );
 
         return response()->json(['message' => 'User berhasil dihapus.']);
     }
