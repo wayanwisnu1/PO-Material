@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { AUTH_UPDATED_EVENT } from "@/lib/auth";
+import { BetonIcon } from "@/components/ui/beton-icon";
 
 declare global {
   interface Window {
@@ -154,7 +155,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "orders",
         label: "Beton Orders",
-        icon: ShoppingBag,
+        icon: BetonIcon,
         anyPermission: ["orders.view", "data.view_own", "data.view_all"],
       },
       {
@@ -178,7 +179,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "products",
         label: "Products Beton",
-        icon: Package,
+        icon: BetonIcon,
         permission: "master.view",
       },
       {
