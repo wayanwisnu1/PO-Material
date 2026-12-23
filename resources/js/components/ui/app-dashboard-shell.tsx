@@ -1031,20 +1031,12 @@ function SidebarContent({
 
 function WorkspaceMark() {
   return (
-    <span
+    <img
+      src="/images/logohbp.png"
+      alt=""
       aria-hidden="true"
-      className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[9px] bg-[var(--blk-accent-fill)] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_1px_2px_rgba(0,0,0,0.2)]"
-    >
-      <svg viewBox="0 0 20 20" className="size-[18px]" fill="none">
-        <path
-          d="M4 15.5V4.5M16 15.5V4.5M4 10h12"
-          stroke="var(--blk-accent-fill-ink)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <circle cx="10" cy="10" r="2.1" fill="var(--blk-accent-fill-ink)" />
-      </svg>
-    </span>
+      className="size-8 shrink-0 object-contain"
+    />
   );
 }
 
