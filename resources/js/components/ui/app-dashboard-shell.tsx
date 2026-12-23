@@ -14,6 +14,7 @@ import {
 import { AUTH_UPDATED_EVENT } from "@/lib/auth";
 import { BetonIcon } from "@/components/ui/beton-icon";
 import { HotmixIcon } from "@/components/ui/hotmix-icon";
+import { BatuIcon } from "@/components/ui/batu-icon";
 
 declare global {
   interface Window {
@@ -45,11 +46,9 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
-  Package,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  ShoppingBag,
   Table2,
   Users,
   UsersRound,
@@ -168,7 +167,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "batu-orders",
         label: "Batu Orders",
-        icon: ShoppingBag,
+        icon: BatuIcon,
         anyPermission: ["orders.view", "data.view_own", "data.view_all"],
       },
       {
@@ -192,7 +191,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "products-batu",
         label: "Products Batu",
-        icon: Package,
+        icon: BatuIcon,
         permission: "master.view",
       },
       {
