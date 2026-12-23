@@ -18,11 +18,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/me', [AuthController::class, 'me'])->name('api.me');
 
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+    // Settings = pengaturan akun sendiri (profil & password), terbuka untuk semua user yang login.
+    Route::view('/settings', 'settings')->name('settings');
     Route::middleware('permission:user.manage')->group(function () {
         Route::view('/dashboard/create-team', 'create-team')->name('create-team');
         Route::view('/dashboard/edit-team/{id}', 'edit-team')->name('edit-team');
         Route::view('/team', 'team')->name('team');
-        Route::view('/settings', 'settings')->name('settings');
     });
 
     Route::middleware('auth')->group(function () {

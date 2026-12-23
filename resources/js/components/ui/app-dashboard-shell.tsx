@@ -206,7 +206,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
     label: "Workspace",
     items: [
       { id: "team", label: "Team", icon: UsersRound, permission: "user.manage" },
-      { id: "settings", label: "Settings", icon: Settings, permission: "user.manage" },
+      { id: "settings", label: "Settings", icon: Settings },
       {
         id: "activity-logs",
         label: "Activity Logs",
