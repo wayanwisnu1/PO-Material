@@ -13,6 +13,7 @@ import {
 
 import { AUTH_UPDATED_EVENT } from "@/lib/auth";
 import { BetonIcon } from "@/components/ui/beton-icon";
+import { HotmixIcon } from "@/components/ui/hotmix-icon";
 
 declare global {
   interface Window {
@@ -161,7 +162,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "hotmix-orders",
         label: "Hotmix Orders",
-        icon: ShoppingBag,
+        icon: HotmixIcon,
         anyPermission: ["orders.view", "data.view_own", "data.view_all"],
       },
       {
@@ -185,7 +186,7 @@ export const DASHBOARD_NAV: DashboardNavGroup[] = [
       {
         id: "products-hotmix",
         label: "Products Hotmix",
-        icon: Package,
+        icon: HotmixIcon,
         permission: "master.view",
       },
       {
