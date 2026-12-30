@@ -173,8 +173,7 @@ export default function GamifiedLoginCard() {
 
         {!success && (
           <p className="text-center text-sm text-gray-400 mt-2">
-            Don&apos;t have an account?{" "}
-            <a href="#" className="text-[#ec7d43] hover:underline">Sign up</a>
+            Tidak punya akun? hubungi Team IT
           </p>
         )}
       </motion.div>

@@ -58,7 +58,7 @@ export default function OrdersPage() {
 
   return (
     <AppDashboardShell
-      workspace={{ name: 'PO Material HBP', plan: 'Professional' }}
+      workspace={{ name: 'PO Material HBP', plan: 'Ingat Batu, Ingat Hulu Batu' }}
       user={{ name: 'Admin User', email: 'admin@pomaterial.co.id' }}
       orders={orders}
       getSeries={sampleDashboardSeries}

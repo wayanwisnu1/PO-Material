@@ -35,7 +35,7 @@ export default function ActivityLogsPage() {
 
   return (
     <AppDashboardShell
-      workspace={{ name: 'PO Material HBP', plan: 'Professional' }}
+      workspace={{ name: 'PO Material HBP', plan: 'Ingat Batu, Ingat Hulu Batu' }}
       user={profile || { name: 'Admin User', email: 'admin@pomaterial.co.id' }}
       granted={permissions || []}
       orders={orders}
