@@ -147,7 +147,7 @@ export default function GamifiedLoginCard() {
                   placeholder="********"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43] pr-10"
+                  className="bg-gray-700 border-gray-600 text-white placeholder:text-gray-400 focus-visible:ring-[#ec7d43] pr-10 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden"
                   disabled={loading}
                 />
                 <button
